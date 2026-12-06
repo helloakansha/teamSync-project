@@ -286,6 +286,102 @@ const detailTasksList = document.getElementById('detail-tasks-list');
 
 const dashboardTasksCount = document.getElementById('dashboard-tasks-count');
 
+const sidebarTaskBadge = document.getElementById('sidebar-task-badge');
+
+let _sidebarTaskBadgeRequestId = 0;
+
+/**
+ * Updates the #sidebar-task-badge DOM element for a given count.
+ * Hides and clears the badge when count <= 0.
+ */
+function renderSidebarTaskBadge(count) {
+  const badge = sidebarTaskBadge || document.getElementById('sidebar-task-badge');
+  if (!badge) return;
+
+  const numericCount = Number(count);
+  if (!Number.isFinite(numericCount) || numericCount <= 0) {
+    badge.textContent = '';
+    badge.style.display = 'none';
+    badge.setAttribute('hidden', '');
+  } else {
+    badge.textContent = String(Math.floor(numericCount));
+    badge.style.display = '';
+    badge.removeAttribute('hidden');
+  }
+}
+
+/**
+ * Immediately clears and hides #sidebar-task-badge and invalidates
+ * any in-flight badge requests (prevents stale counts across logout/switch).
+ */
+function resetSidebarTaskBadge() {
+  _sidebarTaskBadgeRequestId++;
+  renderSidebarTaskBadge(0);
+}
+
+/**
+ * Fetches pending and in_progress task counts for the authenticated user
+ * and updates the sidebar Tasks counter badge.
+ */
+async function updateSidebarTaskBadge() {
+  const token = getAuthToken();
+  if (!token) {
+    resetSidebarTaskBadge();
+    return 0;
+  }
+
+  const requestId = ++_sidebarTaskBadgeRequestId;
+  const requestToken = token;
+
+  try {
+    const headers = getAuthHeaders(false);
+    const [pendingRes, inProgressRes] = await Promise.all([
+      fetch(`${API_BASE_URL}/api/tasks?status=pending`, { headers }),
+      fetch(`${API_BASE_URL}/api/tasks?status=in_progress`, { headers })
+    ]);
+
+    // Ignore stale response if user logged out or switched accounts while in flight
+    if (requestId !== _sidebarTaskBadgeRequestId || getAuthToken() !== requestToken) {
+      return 0;
+    }
+
+    if (!pendingRes.ok || !inProgressRes.ok) {
+      if (pendingRes.status === 401 || inProgressRes.status === 401) {
+        resetSidebarTaskBadge();
+      } else {
+        renderSidebarTaskBadge(0);
+      }
+      return 0;
+    }
+
+    const [pendingData, inProgressData] = await Promise.all([
+      pendingRes.json(),
+      inProgressRes.json()
+    ]);
+
+    if (requestId !== _sidebarTaskBadgeRequestId || getAuthToken() !== requestToken) {
+      return 0;
+    }
+
+    const pendingCount = typeof pendingData.count === 'number'
+      ? pendingData.count
+      : (Array.isArray(pendingData.tasks) ? pendingData.tasks.length : 0);
+    const inProgressCount = typeof inProgressData.count === 'number'
+      ? inProgressData.count
+      : (Array.isArray(inProgressData.tasks) ? inProgressData.tasks.length : 0);
+
+    const totalActiveCount = pendingCount + inProgressCount;
+    renderSidebarTaskBadge(totalActiveCount);
+    return totalActiveCount;
+  } catch (err) {
+    console.error('Failed to update sidebar task badge:', err);
+    if (requestId === _sidebarTaskBadgeRequestId) {
+      renderSidebarTaskBadge(0);
+    }
+    return 0;
+  }
+}
+
 
 
 let currentDetailsGroupId = null;
@@ -1068,6 +1164,9 @@ function showDashboard(view = 'dashboard') {
   dashboardPage.classList.add('active');
   updateAuthNavigation();
   showDashboardView(view, true);
+  if (view !== 'tasks') {
+    updateSidebarTaskBadge();
+  }
   if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -1584,6 +1683,9 @@ function getAuthToken() {
   const token = localStorage.getItem('authToken') || '';
 
   if (token && isTokenExpired(token)) {
+    if (typeof resetSidebarTaskBadge === 'function') {
+      resetSidebarTaskBadge();
+    }
 
     localStorage.removeItem('currentUser');
 
@@ -1738,6 +1840,10 @@ function handleLogout() {
   if (dashboardWelcome) {
 
     dashboardWelcome.textContent = "Welcome! 👋";
+  resetSidebarTaskBadge();
+  if (dashboardTasksCount) {
+    dashboardTasksCount.textContent = '0';
+  }
   }
   currentDashboardView = 'dashboard';
   const subviewList = [
@@ -3113,6 +3219,7 @@ function addGroupCard(id, name, subject, desc, memberCount = 0, taskCount = 0, s
       if (currentGroupCount > 0) {
 
         currentGroupCount--;
+        updateSidebarTaskBadge();
 
       }
 
@@ -3689,6 +3796,7 @@ joinGroupForm.addEventListener('submit', async function (event) {
     // ── Hide the submit/cancel buttons after success ──
 
     joinModalActions.setAttribute('hidden', '');
+    updateSidebarTaskBadge();
 
 
 
@@ -4415,6 +4523,7 @@ if (createTaskForm) {
       // Add to list and update state
 
       currentTasks.unshift(newTask);
+      updateSidebarTaskBadge();
 
       renderTaskStats(stats);
 
@@ -4503,6 +4612,7 @@ if (detailTasksList) {
 
 
         // Update task in memory
+        updateSidebarTaskBadge();
 
         const idx = currentTasks.findIndex(t => t.id === Number(taskId));
 
@@ -4653,6 +4763,7 @@ if (detailTasksList) {
         // Remove from currentTasks immediately
 
         currentTasks = currentTasks.filter(t => t.id !== Number(taskId));
+        updateSidebarTaskBadge();
 
 
 
@@ -4799,6 +4910,7 @@ if (editTaskForm) {
 
 
       // Update task in memory immediately
+      updateSidebarTaskBadge();
 
       const idx = currentTasks.findIndex(t => t.id === Number(taskId));
 
@@ -5012,6 +5124,7 @@ signupForm.addEventListener('submit', async function (event) {
 
     if (data.access_token && data.user) {
 
+      resetSidebarTaskBadge();
       localStorage.setItem('currentUser', JSON.stringify(data.user));
 
       localStorage.setItem('authToken', data.access_token);
@@ -5146,6 +5259,7 @@ loginForm.addEventListener('submit', async function (event) {
 
     // Save logged-in user in localStorage
 
+    resetSidebarTaskBadge();
     localStorage.setItem('currentUser', JSON.stringify(data.user));
 
     if (data.access_token) {
@@ -6891,6 +7005,9 @@ async function loadMyTasksView(filter = currentGlobalTaskFilter) {
     const elCompleted = document.getElementById('user-tasks-completed');
     const elRate = document.getElementById('user-tasks-rate');
     const elFill = document.getElementById('user-tasks-progress-fill');
+    if (typeof renderSidebarTaskBadge === 'function') {
+      renderSidebarTaskBadge(pending + inProgress);
+    }
 
     if (elTotal) elTotal.textContent = total;
     if (elPending) elPending.textContent = pending;
@@ -7113,6 +7230,7 @@ if (typeof window !== 'undefined' && typeof window.addEventListener === 'functio
 
     if (!user || !token) {
       if (['dashboard', 'groups', 'sessions', 'tasks', 'settings'].includes(hash)) {
+        resetSidebarTaskBadge();
         showLanding();
       }
       return;
@@ -7322,6 +7440,7 @@ function init() {
 
     resetLandingDefaultData();
 
+    resetSidebarTaskBadge();
     showLanding();
 
   }

@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Privacy Policy – TeamSync</title>
+    <meta
+      name="description"
+      content="Official Privacy Policy and Google OAuth user data disclosure for TeamSync, explaining data collection, encryption, and Google Calendar integration."
+    />
+
+    <!-- Google Fonts: Inter and Playfair Display matching main application -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;1,400;1,600;1,700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Theme initialization script (preserves user preference) -->
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem("teamsync-theme") || "light";
+          document.documentElement.setAttribute("data-theme", saved);
+        } catch (e) {}
+      })();
+    </script>
+
+    <!-- Main stylesheet -->
+    <link rel="stylesheet" href="style.css" />
+
+    <style>
+      /* Dedicated styles for Privacy Policy presentation matching TeamSync's warm editorial aesthetic */
+      .privacy-page {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        background-color: var(--color-bg);
+        color: var(--color-text);
+      }
+
+      .privacy-nav {
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        background: var(--color-surface);
+        border-bottom: 1px solid var(--color-border);
+        box-shadow: 0 1px 4px var(--color-border-subtle);
+      }
+
+      .privacy-nav-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: var(--space-4) var(--space-6);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .privacy-nav-brand {
+        display: flex;
+        align-items: center;
+        gap: var(--space-3);
+        text-decoration: none;
+        color: var(--color-text);
+      }
+
+      .privacy-nav-brand .brand-name {
+        font-family: 'Playfair Display', Georgia, serif;
+        font-size: 22px;
+        font-weight: 700;
+        color: var(--color-primary);
+        letter-spacing: -0.02em;
+      }
+
+      .privacy-nav-actions {
+        display: flex;
+        align-items: center;
+        gap: var(--space-4);
+      }
+
+      .privacy-hero {
+        background: var(--color-surface);
+        border-bottom: 1px solid var(--color-border);
+        padding: var(--space-12) var(--space-6) var(--space-10);
+      }
+
+      .privacy-hero-container {
+        max-width: 900px;
+        margin: 0 auto;
+        text-align: left;
+      }
+
+      .privacy-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: var(--color-primary-soft);
+        color: var(--color-primary);
+        padding: 4px 12px;
+        border-radius: var(--radius-full);
+        font-size: 12px;
+        font-weight: 600;
+        margin-bottom: var(--space-3);
+      }
+
+      .privacy-hero-title {
+        font-family: 'Playfair Display', Georgia, serif;
+        font-size: clamp(2rem, 4vw, 2.75rem);
+        font-weight: 700;
+        color: var(--color-text);
+        letter-spacing: -0.02em;
+        line-height: 1.2;
+        margin-bottom: var(--space-3);
+      }
+
+      .privacy-hero-subtitle {
+        font-size: 1.05rem;
+        color: var(--color-text-muted);
+        line-height: 1.6;
+        margin-bottom: var(--space-4);
+      }
+
+      .privacy-meta-row {
+        display: flex;
+        align-items: center;
+        gap: var(--space-6);
+        font-size: 13px;
+        color: var(--color-text-muted);
+        flex-wrap: wrap;
+      }
+
+      .privacy-meta-item {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .privacy-layout {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: var(--space-10) var(--space-6);
+        display: grid;
+        grid-template-columns: 280px 1fr;
+        gap: var(--space-10);
+        flex: 1;
+        width: 100%;
+      }
+
+      .privacy-toc-sidebar {
+        position: sticky;
+        top: 90px;
+        height: fit-content;
+        max-height: calc(100vh - 110px);
+        overflow-y: auto;
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-lg);
+        padding: var(--space-6);
+      }
+
+      .privacy-toc-title {
+        font-size: 13px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--color-primary);
+        margin-bottom: var(--space-4);
+      }
+
+      .privacy-toc-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-2);
+      }
+
+      .privacy-toc-link {
+        display: block;
+        font-size: 13px;
+        color: var(--color-text-muted);
+        text-decoration: none;
+        padding: 6px 10px;
+        border-radius: var(--radius-md);
+        transition: all var(--transition);
+        line-height: 1.4;
+      }
+
+      .privacy-toc-link:hover {
+        color: var(--color-primary);
+        background: var(--color-primary-soft);
+      }
+
+      .privacy-content {
+        min-width: 0;
+      }
+
+      .privacy-section {
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-xl);
+        padding: var(--space-8);
+        margin-bottom: var(--space-8);
+        scroll-margin-top: 100px;
+        box-shadow: 0 1px 3px var(--color-border-subtle);
+      }
+
+      .privacy-section-header {
+        display: flex;
+        align-items: center;
+        gap: var(--space-3);
+        margin-bottom: var(--space-4);
+        padding-bottom: var(--space-3);
+        border-bottom: 1px solid var(--color-border);
+      }
+
+      .privacy-section-num {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        border-radius: var(--radius-full);
+        background: var(--color-primary-soft);
+        color: var(--color-primary);
+        font-size: 14px;
+        font-weight: 700;
+        flex-shrink: 0;
+      }
+
+      .privacy-section-title {
+        font-family: 'Playfair Display', Georgia, serif;
+        font-size: 1.45rem;
+        font-weight: 700;
+        color: var(--color-text);
+        letter-spacing: -0.01em;
+        margin: 0;
+      }
+
+      .privacy-text {
+        font-size: 15px;
+        line-height: 1.7;
+        color: var(--color-text);
+        margin-bottom: var(--space-4);
+      }
+
+      .privacy-text:last-child {
+        margin-bottom: 0;
+      }
+
+      .privacy-list {
+        margin: 0 0 var(--space-4) var(--space-5);
+        padding: 0;
+        color: var(--color-text);
+        font-size: 15px;
+        line-height: 1.7;
+      }
+
+      .privacy-list li {
+        margin-bottom: var(--space-2);
+      }
+
+      .privacy-callout {
+        background: var(--color-primary-bg);
+        border-left: 4px solid var(--color-primary);
+        padding: var(--space-4) var(--space-5);
+        border-radius: 0 var(--radius-md) var(--radius-md) 0;
+        margin: var(--space-4) 0;
+      }
+
+      .privacy-callout p {
+        margin: 0;
+        font-size: 14px;
+        line-height: 1.6;
+        color: var(--color-text);
+      }
+
+      .privacy-code-pill {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 13px;
+        background: var(--color-bg);
+        border: 1px solid var(--color-border);
+        padding: 2px 8px;
+        border-radius: var(--radius-sm);
+        color: var(--color-primary);
+        word-break: break-all;
+      }
+
+      .privacy-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: var(--space-4) 0;
+        font-size: 14px;
+      }
+
+      .privacy-table th,
+      .privacy-table td {
+        padding: var(--space-3) var(--space-4);
+        text-align: left;
+        border: 1px solid var(--color-border);
+      }
+
+      .privacy-table th {
+        background: var(--color-bg);
+        font-weight: 600;
+        color: var(--color-text);
+      }
+
+      .privacy-table td {
+        background: var(--color-surface);
+      }
+
+      .privacy-footer {
+        background: var(--color-surface);
+        border-top: 1px solid var(--color-border);
+        padding: var(--space-8) var(--space-6);
+        margin-top: auto;
+      }
+
+      .privacy-footer-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: var(--space-4);
+      }
+
+      .privacy-footer-links {
+        display: flex;
+        gap: var(--space-6);
+      }
+
+      @media (max-width: 900px) {
+        .privacy-layout {
+          grid-template-columns: 1fr;
+        }
+
+        .privacy-toc-sidebar {
+          display: none;
+        }
+
+        .privacy-section {
+          padding: var(--space-6);
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="privacy-page">
+      <!-- ── Top Navigation Bar ── -->
+      <header class="privacy-nav">
+        <div class="privacy-nav-container">
+          <a href="index.html" class="privacy-nav-brand" title="Back to TeamSync Home">
+            <span class="footer-badge-icon">TS</span>
+            <span class="brand-name">TeamSync</span>
+          </a>
+
+          <div class="privacy-nav-actions">
+            <a href="index.html" class="btn btn-outline-small">← Return to App</a>
+            <button
+              id="privacy-theme-toggle"
+              class="theme-toggle-btn"
+              aria-label="Toggle theme"
+              title="Toggle dark/light mode"
+              type="button"
+            >
+              <span class="theme-icon">🌙</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- ── Header Banner ── -->
+      <section class="privacy-hero">
+        <div class="privacy-hero-container">
+          <span class="privacy-badge">🔒 Privacy &amp; Data Transparency</span>
+          <h1 class="privacy-hero-title">Privacy Policy</h1>
+          <p class="privacy-hero-subtitle">
+            This policy outlines how TeamSync collects, secures, and handles user account information and Google Calendar data in strict compliance with the Google API Services User Data Policy.
+          </p>
+          <div class="privacy-meta-row">
+            <div class="privacy-meta-item">
+              <strong>Application:</strong> TeamSync
+            </div>
+            <div class="privacy-meta-item">
+              <strong>Effective Date:</strong> November 21, 2026
+            </div>
+            <div class="privacy-meta-item">
+              <strong>Official Contact:</strong>
+              <a href="mailto:akanshainsan01@gmail.com" style="color: var(--color-primary); text-decoration: underline;">
+                akanshainsan01@gmail.com
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── Main Content Area with Sticky TOC ── -->
+      <main class="privacy-layout">
+        <!-- Sidebar Navigation -->
+        <aside class="privacy-toc-sidebar" aria-label="Table of Contents">
+          <div class="privacy-toc-title">Policy Sections</div>
+          <ul class="privacy-toc-list">
+            <li><a href="#section-1" class="privacy-toc-link">1. Introduction</a></li>
+            <li><a href="#section-2" class="privacy-toc-link">2. Information We Collect</a></li>
+            <li><a href="#section-3" class="privacy-toc-link">3. Account &amp; Password Security</a></li>
+            <li><a href="#section-4" class="privacy-toc-link">4. Google OAuth Permissions</a></li>
+            <li><a href="#section-5" class="privacy-toc-link">5. Google Calendar Data Usage</a></li>
+            <li><a href="#section-6" class="privacy-toc-link">6. Data Storage &amp; Security</a></li>
+            <li><a href="#section-7" class="privacy-toc-link">7. Third-Party Service Providers</a></li>
+            <li><a href="#section-8" class="privacy-toc-link">8. Google API Limited Use Disclosure</a></li>
+            <li><a href="#section-9" class="privacy-toc-link">9. Cookies, Storage &amp; Tracking</a></li>
+            <li><a href="#section-10" class="privacy-toc-link">10. Disconnecting Google Calendar</a></li>
+            <li><a href="#section-11" class="privacy-toc-link">11. Account &amp; Data Deletion Requests</a></li>
+            <li><a href="#section-12" class="privacy-toc-link">12. Contact Information</a></li>
+          </ul>
+        </aside>
+
+        <!-- Main Body -->
+        <article class="privacy-content">
+          <!-- 1. Introduction -->
+          <section id="section-1" class="privacy-section">
+            <div class="privacy-section-header">
+              <span class="privacy-section-num">1</span>
+              <h2 class="privacy-section-title">Introduction</h2>
+            </div>
+            <p class="privacy-text">
+              TeamSync ("we", "our", or "us") provides a collaborative study group scheduling and task coordination web application built for students. TeamSync empowers study groups to schedule study sessions, manage shared academic tasks, and synchronize upcoming study events directly with their personal Google Calendar.
+            </p>
+            <p class="privacy-text">
+              This Privacy Policy explains what personal data is collected when you create an account, how your credentials and calendar integration tokens are protected, and our commitments under the Google API Services User Data Policy.
+            </p>
+            <div class="privacy-callout">
+              <p>
+                <strong>Core Privacy Principle:</strong> TeamSync only accesses Google Calendar data necessary to synchronize study sessions you specifically create or manage within your study groups. We do not inspect, collect, or store your private personal appointments.
+              </p>
+            </div>
+          </section>
+
+          <!-- 2. Information We Collect -->
+          <section id="section-2" class="privacy-section">
+            <div class="privacy-section-header">
+              <span class="privacy-section-num">2</span>
+              <h2 class="privacy-section-title">Information We Collect</h2>
+            </div>
+            <p class="privacy-text">
+              We collect only the minimum required information necessary to provide study group collaboration features:
+            </p>
+            <ul class="privacy-list">
+              <li>
+                <strong>Account Registration Data:</strong> When you register an account, we collect your <strong>Full Name</strong>, <strong>Email Address</strong>, and <strong>Password</strong>.
+              </li>
+              <li>
+                <strong>Study Group Information:</strong> Group names, descriptions, and subject areas created or joined by your account.
+              </li>
+              <li>
+                <strong>Collaborative Tasks:</strong> Task titles, descriptions, assignees, and due dates created within your study groups.
+              </li>
+              <li>
+                <strong>Study Sessions:</strong> Session titles, descriptions, scheduled start times, end times, and internal calendar synchronization status badges.
+              </li>
+              <li>
+                <strong>Group Invitations:</strong> Unique invite codes generated to allow peers to join your private study groups.
+              </li>
+            </ul>
+            <p class="privacy-text">
+              We do not collect government-issued identification numbers, physical mailing addresses, telephone numbers, or financial/payment card data.
+            </p>
+          </section>
+
+          <!-- 3. Account and Password Security -->
+          <section id="section-3" class="privacy-section">
+            <div class="privacy-section-header">
+              <span class="privacy-section-num">3</span>
+              <h2 class="privacy-section-title">Account and Password Security</h2>
+            </div>
+            <p class="privacy-text">
+              We implement industry-standard cryptographic practices to safeguard user account credentials:
+            </p>
+            <ul class="privacy-list">
+              <li>
+                <strong>Salted Password Hashing:</strong> User passwords are never saved in plain text. Passwords are cryptographically hashed using <strong>PBKDF2-HMAC-SHA256</strong> with <strong>100,000 iterations</strong> and an individually generated 16-byte random cryptographic salt (<span class="privacy-code-pill">secrets.token_hex(16)</span>).
+              </li>
+              <li>
+                <strong>Timing-Attack Protection:</strong> Password verification is executed using constant-time digest comparison (<span class="privacy-code-pill">secrets.compare_digest</span>) to prevent side-channel timing attacks.
+              </li>
+              <li>
+                <strong>Session Authentication:</strong> Authentication sessions are managed using stateless JSON Web Tokens (JWT) signed with HMAC-SHA256 (<span class="privacy-code-pill">HS256</span>) using a secret server-side key.
+              </li>
+              <li>
+                <strong>Transmission Security:</strong> All client-to-server communications are conducted over encrypted HTTPS connections using TLS.
+              </li>
+            </ul>
+          </section>
+
+          <!-- 4. Google OAuth and Google Calendar Permissions -->
+          <section id="section-4" class="privacy-section">
+            <div class="privacy-section-header">
+              <span class="privacy-section-num">4</span>
+              <h2 class="privacy-section-title">Google OAuth and Google Calendar Permissions</h2>
+            </div>
+            <p class="privacy-text">
+              When you choose to connect your Google Calendar, TeamSync initiates an OAuth 2.0 authorization request with Google. TeamSync requests access only to the following specific scopes:
+            </p>
+            <table class="privacy-table">
+              <thead>
+                <tr>
+                  <th>OAuth Scope</th>
+                  <th>Official Description</th>
+                  <th>Actual Application Usage</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="privacy-code-pill">https://www.googleapis.com/auth/calendar.events</span></td>
+                  <td>View and edit events on all your calendars</td>
+                  <td>Allows TeamSync to insert, update, and remove scheduled study sessions on your primary calendar.</td>
+                </tr>
+                <tr>
+                  <td><span class="privacy-code-pill">https://www.googleapis.com/auth/calendar</span></td>
+                  <td>See, edit, share, and permanently delete all the calendars you can access using Google Calendar</td>
+                  <td>Permits event management and calendar synchronization verification for TeamSync-created events.</td>
+                </tr>
+              </tbody>
+            </table>
+            <div class="privacy-callout">
+              <p>
+                <strong>No Google Profile Access:</strong> TeamSync does <em>not</em> request or access Google identity scopes such as <span class="privacy-code-pill">openid</span>, <span class="privacy-code-pill">profile</span>, or <span class="privacy-code-pill">email</span>. Your Google profile picture, Google contacts, and personal account metadata are not accessed or stored.
+              </p>
+            </div>
+          </section>
+
+          <!-- 5. Google Calendar Data Usage -->
+          <section id="section-5" class="privacy-section">
+            <div class="privacy-section-header">
+              <span class="privacy-section-num">5</span>
+              <h2 class="privacy-section-title">Google Calendar Data Usage</h2>
+            </div>
+            <p class="privacy-text">
+              TeamSync limits its interaction with Google Calendar to the following strictly scoped operations:
+            </p>
+            <ul class="privacy-list">
+              <li>
+                <strong>Targeted Calendar:</strong> All operations are performed exclusively on the user's primary calendar (<span class="privacy-code-pill">calendarId="primary"</span>).
+              </li>
+              <li>
+                <strong>Event Creation:</strong> When a study session is created in TeamSync by an authenticated user with a connected calendar, TeamSync creates an event containing the session title, description, start time, end time, and private metadata tags (<span class="privacy-code-pill">teamsync_session_id</span>).
+              </li>
+              <li>
+                <strong>Event Reading:</strong> TeamSync <strong>does not</strong> call <span class="privacy-code-pill">service.events().list()</span> and does not scan, read, or process unrelated personal calendar events. TeamSync only performs a targeted lookup (<span class="privacy-code-pill">service.events().get</span>) for a specific, predetermined TeamSync event ID to resolve duplicate conflicts during sync retry attempts.
+              </li>
+              <li>
+                <strong>Event Updates:</strong> When you update a study session's title, description, or scheduled timing in TeamSync, the corresponding event is updated on Google Calendar using its recorded Google Event ID.
+              </li>
+              <li>
+                <strong>Event Deletion:</strong> When you delete a study session from TeamSync, TeamSync calls <span class="privacy-code-pill">service.events().delete</span> for that specific event ID to remove it from your primary calendar.
+              </li>
+            </ul>
+          </section>
+
+          <!-- 6. Data Storage and Security -->
+          <section id="section-6" class="privacy-section">
+            <div class="privacy-section-header">
+              <span class="privacy-section-num">6</span>
+              <h2 class="privacy-section-title">Data Storage and Security</h2>
+            </div>
+            <p class="privacy-text">
+              We store application records and credentials in a secure relational PostgreSQL database using robust encryption mechanisms:
+            </p>
+            <ul class="privacy-list">
+              <li>
+                <strong>Fernet Encryption at Rest:</strong> All Google OAuth access tokens and refresh tokens are encrypted at rest using <strong>Fernet</strong> symmetric authenticated cryptography (<span class="privacy-code-pill">cryptography.fernet.Fernet</span>), which enforces 128-bit AES in CBC mode with PKCS7 padding and HMAC-SHA256 signature verification.
+              </li>
+              <li>
+                <strong>Environment Key Isolation:</strong> The encryption key (<span class="privacy-code-pill">GOOGLE_TOKEN_ENCRYPTION_KEY</span>) is injected through secure server environment variables and is never committed to source control or stored in the database.
+              </li>
+              <li>
+                <strong>Encrypted Database Columns:</strong> Tokens are stored in encrypted format inside the dedicated <span class="privacy-code-pill">google_credentials</span> table in PostgreSQL. Plaintext tokens exist only ephemerally in memory during active API requests to Google servers.
+              </li>
+            </ul>
+          </section>
+
+          <!-- 7. Data Sharing and Third-Party Service Providers -->
+          <section id="section-7" class="privacy-section">
+            <div class="privacy-section-header">
+              <span class="privacy-section-num">7</span>
+              <h2 class="privacy-section-title">Data Sharing and Third-Party Service Providers</h2>
+            </div>
+            <p class="privacy-text">
+              <strong>No Sale of Personal Data:</strong> We do not sell, rent, trade, or monetize user data or Google user data under any circumstances.
+            </p>
+            <p class="privacy-text">
+              <strong>Internal Group Sharing:</strong> When you create a study group or schedule a study session, the session title, description, scheduled time, and sync status badge are visible to fellow authenticated members of that specific study group. Group members never have access to your private calendar or your Google authentication tokens.
+            </p>
+            <p class="privacy-text">
+              We rely on trusted cloud infrastructure and service providers to operate TeamSync:
+            </p>
+            <ul class="privacy-list">
+              <li>
+                <strong>Render (<span class="privacy-code-pill">onrender.com</span>):</strong> Hosts the FastAPI backend server infrastructure.
+              </li>
+              <li>
+                <strong>Firebase Hosting (<span class="privacy-code-pill">web.app</span> / <span class="privacy-code-pill">firebaseapp.com</span>):</strong> Serves static frontend assets (HTML, CSS, JavaScript) via global content delivery networks.
+              </li>
+              <li>
+                <strong>PostgreSQL Database Hosting:</strong> Manages the relational database hosting application records and encrypted tokens.
+              </li>
+              <li>
+                <strong>Google Calendar API:</strong> Provides calendar event synchronization services upon explicit user connection.
+              </li>
+              <li>
+                <strong>Google Fonts (<span class="privacy-code-pill">fonts.googleapis.com</span>):</strong> Delivers typography styles (Inter and Playfair Display) to client browsers.
+              </li>
+            </ul>
+          </section>
+
+          <!-- 8. Google API Limited Use Disclosure -->
+          <section id="section-8" class="privacy-section">
+            <div class="privacy-section-header">
+              <span class="privacy-section-num">8</span>
+              <h2 class="privacy-section-title">Google API Limited Use Disclosure</h2>
+            </div>
+            <p class="privacy-text">
+              TeamSync's use and transfer to any other app of information received from Google APIs will adhere to the
+              <a
+                href="https://developers.google.com/terms/api-services-user-data-policy"
+                target="_blank"
+                rel="noopener noreferrer"
+                style="color: var(--color-primary); font-weight: 600; text-decoration: underline;"
+              >
+                Google API Services User Data Policy
+              </a>,
+              including the Limited Use requirements:
+            </p>
+            <ul class="privacy-list">
+              <li>
+                <strong>Feature-Specific Use:</strong> Google user data is accessed solely to provide and improve user-facing features—specifically the automated synchronization of TeamSync study sessions to the user's primary Google Calendar.
+              </li>
+              <li>
+                <strong>Prohibition on Data Transfers:</strong> We do not transfer Google user data to third parties, except as strictly necessary to provide the calendar sync feature, comply with applicable law, or as part of a formal merger or acquisition.
+              </li>
+              <li>
+                <strong>Prohibition on Advertising:</strong> Google user data is never used, transferred, or disclosed for serving advertisements, including personalized, retargeted, or interest-based ads.
+              </li>
+              <li>
+                <strong>Prohibition on AI/ML Training:</strong> Google user data is not used to train generalized artificial intelligence or machine learning models.
+              </li>
+              <li>
+                <strong>Human Access Restrictions:</strong> Human beings are prohibited from reading your Google Calendar data unless: (1) we have obtained your affirmative agreement for specific support troubleshooting; (2) it is necessary for security purposes (such as investigating abuse); or (3) it is required by law.
+              </li>
+            </ul>
+          </section>
+
+          <!-- 9. Cookies, Local Storage and Tracking -->
+          <section id="section-9" class="privacy-section">
+            <div class="privacy-section-header">
+              <span class="privacy-section-num">9</span>
+              <h2 class="privacy-section-title">Cookies, Local Storage and Tracking</h2>
+            </div>
+            <p class="privacy-text">
+              TeamSync maintains a strict zero-tracking policy:
+            </p>
+            <ul class="privacy-list">
+              <li>
+                <strong>HTTP Cookies:</strong> TeamSync does not set HTTP cookies or use tracking cookies.
+              </li>
+              <li>
+                <strong>Third-Party Analytics:</strong> We do not embed Google Analytics, Google Tag Manager, Meta Pixel, or any third-party behavioral analytics or advertising trackers.
+              </li>
+              <li>
+                <strong>Browser Local Storage:</strong> TeamSync uses the browser's <span class="privacy-code-pill">localStorage</span> solely for functional application state:
+                <ul>
+                  <li><span class="privacy-code-pill">authToken</span>: Stores your active session JWT to maintain login state across page refreshes.</li>
+                  <li><span class="privacy-code-pill">currentUser</span>: Caches your basic user profile (ID, name, email) for local display.</li>
+                  <li><span class="privacy-code-pill">teamsync-theme</span>: Remembers your dark/light interface appearance preference.</li>
+                </ul>
+              </li>
+            </ul>
+          </section>
+
+          <!-- 10. Disconnecting Google Calendar -->
+          <section id="section-10" class="privacy-section">
+            <div class="privacy-section-header">
+              <span class="privacy-section-num">10</span>
+              <h2 class="privacy-section-title">Disconnecting Google Calendar</h2>
+            </div>
+            <p class="privacy-text">
+              Users maintain full control over their calendar connection and may revoke access at any time directly through the application:
+            </p>
+            <ul class="privacy-list">
+              <li>
+                <strong>In-App Disconnect:</strong> Click the "Disconnect" button in the top navigation bar or within the Settings tab (<span class="privacy-code-pill">#disconnect-calendar-btn</span>).
+              </li>
+              <li>
+                <strong>Immediate Token Deletion:</strong> Confirming disconnection triggers an immediate call to <span class="privacy-code-pill">POST /auth/google/disconnect</span>. The backend permanently deletes your encrypted credentials from the <span class="privacy-code-pill">google_credentials</span> table in PostgreSQL.
+              </li>
+              <li>
+                <strong>Session Preservation:</strong> Your existing study sessions in TeamSync remain intact, but all automated background synchronization with Google Calendar stops immediately.
+              </li>
+              <li>
+                <strong>Google Account Permissions:</strong> You can also revoke TeamSync's authorization at any time directly via your
+                <a
+                  href="https://myaccount.google.com/permissions"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style="color: var(--color-primary); text-decoration: underline;"
+                >
+                  Google Account Third-Party Permissions
+                </a>
+                portal.
+              </li>
+            </ul>
+          </section>
+
+          <!-- 11. Account and Data Deletion Requests -->
+          <section id="section-11" class="privacy-section">
+            <div class="privacy-section-header">
+              <span class="privacy-section-num">11</span>
+              <h2 class="privacy-section-title">Account and Data Deletion Requests</h2>
+            </div>
+            <p class="privacy-text">
+              <strong>Current Deletion Process:</strong> TeamSync does not currently feature an automated, self-service account deletion button in the user settings interface.
+            </p>
+            <p class="privacy-text">
+              <strong>How to Request Deletion:</strong> Users who wish to permanently delete their account and all associated personal data may submit a deletion request by sending an email from their registered email address to:
+            </p>
+            <div class="privacy-callout">
+              <p>
+                <strong>Email:</strong>
+                <a href="mailto:akanshainsan01@gmail.com" style="color: var(--color-primary); font-weight: 600;">
+                  akanshainsan01@gmail.com
+                </a>
+                <br />
+                <strong>Subject:</strong> "TeamSync Account &amp; Data Deletion Request"
+              </p>
+            </div>
+            <p class="privacy-text">
+              <strong>What Happens Upon Request:</strong> When an administrator deletes your account from the database, database cascade constraints (<span class="privacy-code-pill">cascade="all, delete-orphan"</span> and <span class="privacy-code-pill">ondelete="CASCADE"</span>) ensure that your encrypted Google credentials, calendar synchronization logs, task assignments, and group memberships are completely purged.
+            </p>
+          </section>
+
+          <!-- 12. Contact Information -->
+          <section id="section-12" class="privacy-section">
+            <div class="privacy-section-header">
+              <span class="privacy-section-num">12</span>
+              <h2 class="privacy-section-title">Contact Information</h2>
+            </div>
+            <p class="privacy-text">
+              If you have any questions, concerns, or requests regarding this Privacy Policy, your personal information, or our Google Calendar integration, please contact the developer:
+            </p>
+            <ul class="privacy-list">
+              <li><strong>Project:</strong> TeamSync — Group Study Scheduler</li>
+              <li><strong>Developer / Support Contact:</strong> Akansha</li>
+              <li>
+                <strong>Support &amp; Privacy Email:</strong>
+                <a href="mailto:akanshainsan01@gmail.com" style="color: var(--color-primary); font-weight: 600; text-decoration: underline;">
+                  akanshainsan01@gmail.com
+                </a>
+              </li>
+              <li><strong>Live Web Application:</strong> <a href="https://teamsync-7d0c8.web.app" target="_blank" rel="noopener noreferrer" style="color: var(--color-primary); text-decoration: underline;">https://teamsync-7d0c8.web.app</a></li>
+            </ul>
+          </section>
+        </article>
+      </main>
+
+      <!-- ── Footer ── -->
+      <footer class="privacy-footer">
+        <div class="privacy-footer-container">
+          <div class="footer-brand-title">
+            <span class="footer-badge-icon">TS</span>
+            <span class="brand-name" style="color: var(--color-text);">TeamSync</span>
+            <span style="font-size: 13px; color: var(--color-text-muted); margin-left: 8px;">© 2026 Built for students, by students</span>
+          </div>
+          <div class="privacy-footer-links">
+            <a href="index.html" class="footer-link">Home</a>
+            <a href="privacy.html" class="footer-link" style="color: var(--color-primary); font-weight: 600;">Privacy Policy</a>
+            <a href="mailto:akanshainsan01@gmail.com" class="footer-link">Support Desk</a>
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <!-- Theme toggle functionality for privacy page -->
+    <script>
+      (function () {
+        var toggleBtn = document.getElementById("privacy-theme-toggle");
+        if (!toggleBtn) return;
+
+        function updateIcon(theme) {
+          var iconEl = toggleBtn.querySelector(".theme-icon");
+          if (iconEl) {
+            iconEl.textContent = theme === "dark" ? "☀️" : "🌙";
+          }
+        }
+
+        var currentTheme = document.documentElement.getAttribute("data-theme") || "light";
+        updateIcon(currentTheme);
+
+        toggleBtn.addEventListener("click", function () {
+          var active = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+          document.documentElement.setAttribute("data-theme", active);
+          try {
+            localStorage.setItem("teamsync-theme", active);
+          } catch (e) {}
+          updateIcon(active);
+        });
+      })();
+    </script>
+  </body>
+</html>
+
