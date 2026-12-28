@@ -34,6 +34,7 @@
       href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;1,400;1,600;1,700&display=swap"
       rel="stylesheet"
     />
+    <!-- Pre-paint theme bootstrap: applies saved dark/light theme before first paint to prevent FOUC -->
     <script>
       (function() {
         try {
@@ -108,6 +109,7 @@
 
           </nav>
 
+          <!-- Pre-paint auth nav sync: checks local JWT expiry early so logged-in users don't see a flash of Login/Sign Up -->
           <script>
 
             (function() {
@@ -776,9 +778,7 @@
 
           <div class="sessions-list" id="sessions-list">
 
-            <!-- Sessions are rendered by JavaScript using sample data in script.js -->
-
-            <!-- This keeps HTML clean and makes it easy to add dynamic sessions later -->
+            <!-- Upcoming sessions are dynamically fetched from GET /api/sessions and rendered by script.js -->
 
           </div>
 

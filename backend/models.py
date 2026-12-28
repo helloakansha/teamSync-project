@@ -1,4 +1,12 @@
 
+"""
+SQLAlchemy ORM models defining TeamSync's relational schema in PostgreSQL.
+
+Covers user accounts, study groups, role-based memberships, group tasks,
+study sessions with Google Calendar sync state, group invitations,
+encrypted Google OAuth credentials, and calendar synchronization audit logs.
+"""
+
 from sqlalchemy import (
     Column,
     Integer,
@@ -16,6 +24,8 @@ from database import Base
 
 # 1. USERS TABLE
 class User(Base):
+    """Registered TeamSync user account and relationships to owned/joined resources."""
+
     __tablename__ = "users"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -27,6 +37,7 @@ class User(Base):
     assigned_tasks = relationship("Task", back_populates="assignee")
     created_sessions = relationship("StudySession", back_populates="creator", foreign_keys="[StudySession.created_by]")
 
+    # Cascade deletion ensures OAuth tokens do not outlive a deleted user record
     google_credential = relationship(
     "GoogleCredential",
     back_populates="user",
@@ -37,6 +48,8 @@ class User(Base):
 
 # 2. GROUPS TABLE
 class Group(Base):
+    """Collaborative study group that scopes memberships, tasks, sessions, and invitations."""
+
     __tablename__ = "groups"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -52,8 +65,14 @@ class Group(Base):
 
 # 3. GROUP MEMBERS TABLE
 class GroupMember(Base):
+    """
+    Association table linking users to study groups with role metadata ('owner' or 'member').
+    Used across endpoints to enforce tenant-style membership isolation.
+    """
+
     __tablename__ = "group_members"
 
+    # Prevent duplicate membership rows for the same (group, user) pair
     __table_args__ = (
         UniqueConstraint("group_id", "user_id"),
     )
@@ -70,6 +89,8 @@ class GroupMember(Base):
 
 # 4. TASKS TABLE
 class Task(Base):
+    """Collaborative study task scoped to a group and optionally assigned to a group member."""
+
     __tablename__ = "tasks"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -87,6 +108,15 @@ class Task(Base):
 
 # 5. SESSIONS TABLE
 class StudySession(Base):
+    """
+    Scheduled group study session with state fields for reliable Google Calendar sync.
+
+    Tracks the external Google event ID, sync status, worker fencing UUID
+    (`calendar_sync_attempt_id`), version counter for tombstone recovery after
+    external deletion, and original `calendar_owner_id` so edits/deletions
+    target the creator's calendar rather than a collaborator's.
+    """
+
     __tablename__ = "sessions"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -122,6 +152,8 @@ class StudySession(Base):
 
 # 6. INVITATIONS TABLE
 class Invitation(Base):
+    """Shareable invite code allowing authenticated users to join a specific group."""
+
     __tablename__ = "invitations"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -137,6 +169,11 @@ class Invitation(Base):
 
 # 7. GOOGLE CREDENTIALS TABLE
 class GoogleCredential(Base):
+    """
+    One-to-one storage of a user's Fernet-encrypted Google OAuth access and refresh tokens.
+    Tokens are encrypted before persistence so plaintext credentials never rest in PostgreSQL.
+    """
+
     __tablename__ = "google_credentials"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -165,6 +202,8 @@ class GoogleCredential(Base):
 
 # 8. CALENDAR SYNC LOGS TABLE (For tracking background sync and deletion outcomes)
 class CalendarSyncLog(Base):
+    """Audit trail of asynchronous Google Calendar create/update/delete attempts and outcomes."""
+
     __tablename__ = "calendar_sync_logs"
 
     id = Column(Integer, primary_key=True, index=True)

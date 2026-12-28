@@ -30,6 +30,7 @@
 ================================================================ */
 :root {
   /* --- Color Palette (Light Theme - Warm Editorial Linen & Burgundy) --- */
+  /* Primary brand palette drives buttons, active nav links, and key highlights */
   --color-primary:        #6B0504; /* Deep rich burgundy / wine */
   --color-primary-dark:   #4A0302;
   --color-primary-hover:  #850F0D;
@@ -56,7 +57,7 @@
   --color-bg-alt:         #F2EBE5; /* Soft tinted section band */
   --color-surface:        #FFFFFF; /* Pure white cards */
   --color-surface-hover:  #FCFAF8;
-  --color-sidebar:        #F4ECE6; /* Warm sand/beige sidebar from Image 1 */
+  --color-sidebar:        #F4ECE6; /* Warm sand/beige dashboard sidebar surface */
   --color-border:         #EBE3DC; /* Soft warm borders */
   --color-border-subtle:  rgba(0, 0, 0, 0.04);
   --color-border-focus:   #6B0504;
@@ -100,7 +101,8 @@
 }
 
 /* ================================================================
-   DARK MODE VARIANT (Using #001514 as primary surface)
+   DARK MODE VARIANT (Applied when <html data-theme="dark"> is active)
+   Overrides semantic tokens so components adapt without duplicate selectors.
 ================================================================ */
 [data-theme="dark"] {
   --color-primary:        #9E2A2B; /* Vibrant rich crimson */
@@ -275,7 +277,7 @@ ul { list-style: none; }
   line-height: 1;
 }
 
-/* Primary (indigo fill) */
+/* Primary brand button (filled) */
 .btn-primary {
   background: var(--color-primary);
   color: #fff;
@@ -289,7 +291,7 @@ ul { list-style: none; }
 }
 .btn-primary:active { transform: translateY(0); }
 
-/* Outline (white bg, indigo border) */
+/* Outline button (transparent fill, themed border and brand text) */
 .btn-outline {
   background: transparent;
   color: var(--color-primary);
@@ -1782,8 +1784,11 @@ ul { list-style: none; }
 
 
 /* ================================================================
-   18. RESPONSIVE — MOBILE
-   Breakpoints: 768px (tablet) and 480px (phone)
+   18. RESPONSIVE — MOBILE & TABLET LAYOUTS
+   Breakpoints:
+   - 900px: stacks landing hero & about columns vertically
+   - 768px: collapses fixed desktop sidebar into slide-out drawer & shows mobile header
+   - 480px / 360px: tightens typography, padding, and modal stacking for phones
 ================================================================ */
 @media (max-width: 900px) {
   .hero {
@@ -2408,6 +2413,7 @@ ul { list-style: none; }
   background: var(--color-bg);
 }
 
+/* Responsive layout: stack hero metadata and shrink card padding on tablet/mobile */
 @media (max-width: 768px) {
   .details-layout {
     padding: var(--space-4) var(--space-4) var(--space-8);
@@ -2823,7 +2829,7 @@ ul { list-style: none; }
   letter-spacing: -0.5px;
 }
 
-/* 4-column features layout from Image 2 */
+/* 4-column landing features grid (collapses to 2 cols at 1024px, 1 col at 640px) */
 .features-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -2866,7 +2872,7 @@ ul { list-style: none; }
 [data-theme="dark"] .icon-yellow { background: rgba(202, 138, 4, 0.2); color: #FDE047; }
 [data-theme="dark"] .icon-rose { background: rgba(220, 38, 38, 0.2); color: #F87171; }
 
-/* 3-Step Flow section from Image 2 */
+/* 3-Step workflow band ("How TeamSync Works", collapses to 1 col at 860px) */
 .about-section {
   background: var(--color-bg-alt);
   padding: var(--space-16) 0;
@@ -2924,7 +2930,7 @@ ul { list-style: none; }
   line-height: 1.6;
 }
 
-/* Testimonial Banner from Image 2 */
+/* Testimonial banner section */
 .testimonial-section {
   padding: var(--space-12) 0;
   background: var(--color-bg);
@@ -3009,7 +3015,7 @@ ul { list-style: none; }
   color: #EBB0AE;
 }
 
-/* Bottom CTA Section from Image 2 */
+/* Bottom call-to-action banner */
 .bottom-cta-section {
   padding: var(--space-16) 0 var(--space-20);
   background: var(--color-bg);
@@ -3031,7 +3037,7 @@ ul { list-style: none; }
   margin: 0 auto var(--space-8);
 }
 
-/* Landing Footer from Image 2 */
+/* Landing page footer (light/dark token-aware) */
 .landing-footer {
   padding: var(--space-10) 0;
   background: var(--color-bg);
@@ -3094,7 +3100,8 @@ ul { list-style: none; }
 }
 
 /* ================================================================
-   DASHBOARD STAT BADGES & PILL BUTTONS (IMAGE 1)
+   DASHBOARD STAT BADGES & PILL BUTTONS
+   Status indicators for overview cards, sidebar counters, and quick actions
 ================================================================ */
 .stat-badge {
   font-size: 11px;
@@ -3135,7 +3142,7 @@ ul { list-style: none; }
   color: #9CA3AF;
 }
 
-/* Sidebar tasks counter badge from Image 1 */
+/* Sidebar counter badge (shown dynamically when active tasks > 0) */
 .nav-counter-badge {
   background: #F4E2E0;
   color: #6B0504;
@@ -3151,7 +3158,7 @@ ul { list-style: none; }
   color: #FCA5A5;
 }
 
-/* Sidebar brand styling from Image 1 */
+/* Sidebar brand monogram badge */
 .sidebar-brand-icon {
   width: 36px;
   height: 36px;
@@ -3185,7 +3192,7 @@ ul { list-style: none; }
   color: var(--color-text-muted);
 }
 
-/* Dashed action card in My Study Groups (Image 1) */
+/* Dashed empty/quick-action card in My Study Groups */
 .group-action-card {
   border: 1.5px dashed var(--color-border);
   border-radius: var(--radius-lg);

@@ -1,3 +1,10 @@
+"""
+Database configuration and SQLAlchemy session setup for TeamSync.
+
+Loads PostgreSQL connection settings from `.env`, configures the shared
+SQLAlchemy engine and `SessionLocal` factory, and verifies connectivity on startup.
+"""
+
 import os
 from pathlib import Path
 
@@ -5,7 +12,7 @@ from dotenv import load_dotenv
 from sqlalchemy import create_engine
 from sqlalchemy.orm import declarative_base, sessionmaker
 
-# Locate the .env file in the same folder as database.py, or in parent project folder
+# Locate the .env file in the same folder as database.py, or fall back to the parent project folder
 env_path = Path(__file__).resolve().parent / ".env"
 if not env_path.exists():
     parent_env = Path(__file__).resolve().parent.parent / ".env"
@@ -20,6 +27,7 @@ if not DATABASE_URL:
 
 engine = create_engine(DATABASE_URL)
 
+# Disable autocommit/autoflush so routes explicitly control transaction boundaries
 SessionLocal = sessionmaker(
     autocommit=False,
     autoflush=False,
@@ -28,6 +36,6 @@ SessionLocal = sessionmaker(
 
 Base = declarative_base()
 
-
+# Fail fast on startup if PostgreSQL is unreachable or misconfigured
 with engine.connect() as connection:
     print("Successfully connected to PostgreSQL!")

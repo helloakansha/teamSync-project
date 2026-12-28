@@ -14,7 +14,7 @@
 
  *   - Dynamically adding new study group cards to the dashboard
 
- *   - Rendering the upcoming sessions list from sample data
+ *   - Fetching and rendering upcoming study sessions from the FastAPI backend
 
  *
 
@@ -1130,7 +1130,7 @@ const avatarColors = [
 
 // Tracks which color to use next (cycles back to 0 at end)
 
-let nextAvatarColorIndex = 2; // Start at index 2 so new groups differ from the sample ones
+let nextAvatarColorIndex = 2; // Offset initial palette index to vary newly created group avatars
 
 
 
@@ -1608,6 +1608,17 @@ async function openGroupDetails(groupId) {
 
 
 
+/* ================================================================
+   AUTHENTICATION, JWT EXPIRATION & REQUEST HEADER HELPERS
+   Decodes client-side JWT `exp` claims solely for UI state and proactive
+   cleanup; cryptographic signature verification always happens on the backend.
+================================================================ */
+
+/**
+ * Decodes the Base64URL payload of a JWT without verifying its signature.
+ * @param {string} token
+ * @returns {Object|null}
+ */
 function decodeJwtPayload(token) {
 
   try {
@@ -1632,6 +1643,11 @@ function decodeJwtPayload(token) {
 
 
 
+/**
+ * Checks whether a JWT is missing, malformed, or past its `exp` timestamp.
+ * @param {string} token
+ * @returns {boolean}
+ */
 function isTokenExpired(token) {
 
   if (!token) return true;
@@ -1652,6 +1668,10 @@ function isTokenExpired(token) {
 
 
 
+/**
+ * Returns the cached user profile from localStorage only if a valid, non-expired token exists.
+ * @returns {Object|null}
+ */
 function getCurrentUser() {
 
   const token = getAuthToken();
@@ -1678,6 +1698,10 @@ function getCurrentUser() {
 
 
 
+/**
+ * Retrieves the active authToken and purges stale credentials/badges if the JWT has expired.
+ * @returns {string}
+ */
 function getAuthToken() {
 
   const token = localStorage.getItem('authToken') || '';
@@ -1703,6 +1727,11 @@ function getAuthToken() {
 
 
 
+/**
+ * Builds request headers with optional JSON content-type and Bearer JWT authorization.
+ * @param {boolean} [includeJson=true]
+ * @returns {Object}
+ */
 function getAuthHeaders(includeJson = true) {
 
   const headers = {};
@@ -1791,6 +1820,10 @@ function updateAuthNavigation() {
 
 
 
+/**
+ * Logs out the current user by clearing localStorage credentials, resetting user-specific
+ * DOM containers, clearing the sidebar task badge, and returning to the landing page.
+ */
 function handleLogout() {
 
   localStorage.removeItem('currentUser');
@@ -3537,7 +3570,7 @@ async function loadGroups() {
 
 
 
-// Event delegation for opening groups from groups grid (supports sample and dynamic cards)
+// Event delegation on groupsGrid so clicks on dynamically rendered group cards open Group Details
 
 groupsGrid.addEventListener('click', function (event) {
 
@@ -4052,6 +4085,10 @@ if (inviteModal) {
 
 
 
+/**
+ * Updates group-level task summary counters and progress bar from backend stats.
+ * @param {Object} stats
+ */
 function renderTaskStats(stats = {}) {
 
   const total = stats.total || 0;
@@ -4180,6 +4217,12 @@ function populateEditTaskAssigneeDropdown(members = []) {
 
 
 
+/**
+ * Filters and renders task cards inside the Group Details tasks container.
+ * Uses event delegation on detailTasksList for status changes, editing, and deletion.
+ * @param {Array} tasks
+ * @param {string} filter
+ */
 function renderTasks(tasks = [], filter = 'all') {
 
   if (!detailTasksList) return;
@@ -7563,6 +7606,9 @@ function updateThemeIcons(theme) {
   });
 }
 
+/**
+ * Initializes light/dark theme controls and persists user choice in localStorage (`teamsync-theme`).
+ */
 function initThemeToggle() {
   const savedTheme = (typeof localStorage !== 'undefined' && localStorage.getItem('teamsync-theme')) || 'light';
   if (typeof document !== 'undefined' && document.documentElement) {

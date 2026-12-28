@@ -1,3 +1,12 @@
+"""
+TeamSync FastAPI Backend Application.
+
+Provides REST endpoints for user authentication (PBKDF2 + HS256 JWT),
+study group management, role-based memberships, invitations, collaborative tasks,
+study session scheduling, and asynchronous Google Calendar synchronization
+(PKCE OAuth 2.0, Fernet token encryption, and PostgreSQL advisory locking).
+"""
+
 from contextlib import contextmanager
 
 from fastapi import FastAPI, Depends, HTTPException, Request, BackgroundTasks
@@ -123,6 +132,7 @@ fernet = Fernet(GOOGLE_TOKEN_ENCRYPTION_KEY.encode())
 
 
 def encrypt_google_token(token: str) -> str:
+    """Encrypts a Google OAuth token using Fernet before storing it in PostgreSQL."""
 
     return fernet.encrypt(token.encode()).decode()
 
@@ -131,6 +141,7 @@ def encrypt_google_token(token: str) -> str:
 
 
 def decrypt_google_token(encrypted_token: str) -> str:
+    """Decrypts a stored Fernet-encrypted Google OAuth token; raises HTTP 500 if tampered or key-mismatched."""
 
     try:
 
@@ -286,7 +297,9 @@ GOOGLE_REDIRECT_URI = (os.getenv("GOOGLE_REDIRECT_URI") or "").strip() or "http:
 
 GOOGLE_SCOPES = [
 
-    "https://www.googleapis.com/auth/calendar.events.owned"
+    "https://www.googleapis.com/auth/calendar.events",
+
+    "https://www.googleapis.com/auth/calendar"
 
 ]
 
@@ -299,6 +312,7 @@ DEFAULT_FRONTEND_URL = os.getenv("FRONTEND_URL", "http://127.0.0.1:5500/frontend
 
 
 def build_frontend_redirect(base_url: str, params: dict) -> str:
+    """Appends query parameters to the frontend return URL while preserving any URL hash fragment."""
 
     target = base_url.strip() if base_url and base_url.strip() else DEFAULT_FRONTEND_URL
 
@@ -730,6 +744,7 @@ reconcile_interrupted_sync_operations()
 # Database session dependency
 
 def get_db():
+    """FastAPI dependency yielding a scoped SQLAlchemy session and closing it after request completion."""
 
     db = SessionLocal()
 
@@ -770,6 +785,7 @@ JWT_ALGORITHM = "HS256"
 
 
 def create_access_token(user_id: int) -> str:
+    """Issues a signed HS256 JWT containing the user's ID (`sub`) valid for 30 days."""
 
     payload = {
 
@@ -785,6 +801,7 @@ def create_access_token(user_id: int) -> str:
 
 
 
+# Validates Bearer JWT credentials on protected endpoints and enforces HTTP 401 on invalid/expired tokens
 def get_current_user(
 
     auth: HTTPAuthorizationCredentials = Depends(security),
@@ -827,6 +844,7 @@ def get_current_user(
 
 
 
+# Initiates Google Calendar OAuth 2.0 authorization with RFC 7636 PKCE and signed state binding user_id
 @app.get("/auth/google/connect")
 
 def google_connect(
@@ -1099,6 +1117,7 @@ def google_disconnect(
 
 
 
+# Optional JWT authentication helper returning None for unauthenticated requests instead of raising 401
 def get_optional_user(
 
     auth: HTTPAuthorizationCredentials = Depends(security),
@@ -1128,6 +1147,7 @@ def get_optional_user(
 
 
 def generate_invite_code() -> str:
+    """Generates a readable, ambiguous-character-free 6-character group invite code prefixed with `TS-`."""
 
     alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 
@@ -1140,6 +1160,7 @@ def generate_invite_code() -> str:
 
 
 def hash_password(password: str) -> str:
+    """Hashes a plaintext password with a unique 16-byte salt using 100,000 PBKDF2-HMAC-SHA256 iterations."""
 
     salt = secrets.token_hex(16)
 
@@ -1152,6 +1173,7 @@ def hash_password(password: str) -> str:
 
 
 def verify_password(password: str, hashed: str) -> bool:
+    """Verifies a plaintext password against a stored `salt:hash` string using constant-time comparison."""
 
     try:
 
@@ -1208,6 +1230,7 @@ class TaskStatusUpdate(BaseModel):
 
 
 def parse_due_date(due_str: Optional[str]) -> Optional[datetime]:
+    """Parses ISO 8601 or date-only strings into timezone-aware UTC datetimes (defaulting dates to end-of-day UTC)."""
 
     if not due_str or not str(due_str).strip():
 
@@ -1256,6 +1279,7 @@ def parse_due_date(due_str: Optional[str]) -> Optional[datetime]:
 
 
 def serialize_task(t: models.Task):
+    """Formats a Task ORM record into JSON, computing overdue status against UTC time for incomplete tasks."""
 
     is_overdue = False
 
@@ -1306,6 +1330,7 @@ def serialize_task(t: models.Task):
 
 
 def get_group_task_stats(db: Session, group_id: int):
+    """Aggregates task counts by status and completion percentage for a single study group."""
 
     tasks = db.query(models.Task).filter(models.Task.group_id == group_id).all()
 
@@ -1404,6 +1429,7 @@ class UserLogin(BaseModel):
 @app.get("/")
 
 def home():
+    """Health-check endpoint confirming the FastAPI backend is reachable."""
 
     return {"message": "TeamSync backend is running!"}
 
@@ -1966,6 +1992,7 @@ def delete_google_calendar_event(
 
 
 def serialize_session(session: models.StudySession) -> dict:
+    """Formats a StudySession ORM record with display timestamps, creator/group names, and calendar sync state."""
 
     creator_name = session.creator.name if session.creator else "Unknown Member"
 
@@ -3417,6 +3444,9 @@ def bg_sync_delete_calendar_event(
 
 
 
+# ── Study Groups CRUD & Membership Isolation Endpoints ──
+
+# Creates a new study group and assigns the authenticated creator as 'owner' in group_members
 @app.post("/api/groups")
 
 def create_group(
@@ -3499,6 +3529,7 @@ def create_group(
 
 
 
+# Lists only study groups the authenticated user belongs to, along with member/task/session counts
 @app.get("/api/groups")
 
 def get_groups(
@@ -3629,6 +3660,7 @@ def get_groups(
 
 
 
+# Fetches full group details (members, upcoming sessions, tasks, stats); enforces group membership (403 otherwise)
 @app.get("/api/groups/{group_id}")
 
 def get_group(
@@ -3779,6 +3811,7 @@ def get_group(
 
 
 
+# Updates group metadata; restricted strictly to the group owner (403 for regular members)
 @app.put("/api/groups/{group_id}")
 
 def update_group(
@@ -3859,6 +3892,7 @@ def update_group(
 
 
 
+# Deletes a group and its dependent records (invitations, members, tasks, sessions); restricted to group owner
 @app.delete("/api/groups/{group_id}")
 
 def delete_group(
@@ -3937,6 +3971,7 @@ def delete_group(
 
 
 
+# Generates a unique 7-day invitation code for a group; requires active group membership
 @app.post("/api/groups/{group_id}/invitations")
 
 def create_invitation(
@@ -4065,6 +4100,7 @@ def create_invitation(
 
 
 
+# Validates an invitation code, checks expiry, and adds the authenticated user as a group member
 @app.post("/api/groups/join")
 
 def join_group(
@@ -4189,6 +4225,7 @@ def join_group(
 
 
 
+# Lists all members and roles for a group; enforces membership isolation before returning member names
 @app.get("/api/groups/{group_id}/members")
 
 def get_group_members(
@@ -4281,6 +4318,7 @@ def get_group_members(
 
 
 
+# Lists all tasks and status stats for a specific group; requires group membership
 @app.get("/api/groups/{group_id}/tasks")
 
 def get_group_tasks(
@@ -4343,6 +4381,7 @@ def get_group_tasks(
 
 
 
+# Creates a task within a group and validates that any assignee is also a member of that group
 @app.post("/api/groups/{group_id}/tasks")
 
 def create_task(
@@ -4467,6 +4506,7 @@ def create_task(
 
 
 
+# Updates a group task's title, description, assignee, due date, and status; requires group membership
 @app.put("/api/groups/{group_id}/tasks/{task_id}")
 
 def update_task(
@@ -4601,6 +4641,7 @@ def update_task(
 
 
 
+# Transitions a task's status ('pending', 'in_progress', 'completed') and returns updated group task stats
 @app.patch("/api/groups/{group_id}/tasks/{task_id}/status")
 
 def update_task_status(
@@ -4695,6 +4736,7 @@ def update_task_status(
 
 
 
+# Permanently deletes a task from a group and returns recalculated group task stats
 @app.delete("/api/groups/{group_id}/tasks/{task_id}")
 
 def delete_task(
@@ -4777,6 +4819,9 @@ def delete_task(
 
 
 
+# ── Study Sessions & Asynchronous Google Calendar Sync Endpoints ──
+
+# Persists a new study session in PostgreSQL and queues background Google Calendar creation if user is connected
 @app.post("/api/groups/{group_id}/sessions")
 
 def create_session(
@@ -4923,6 +4968,7 @@ def create_session(
 
 
 
+# Lists sessions for a group (optionally filtered to upcoming); enforces group membership
 @app.get("/api/groups/{group_id}/sessions")
 
 def get_group_sessions(
@@ -5140,6 +5186,7 @@ def update_user_profile(
     }
 
 
+# Updates session details (creator or group owner only) and queues Google Calendar update using calendar_owner_id
 @app.put("/api/groups/{group_id}/sessions/{session_id}")
 
 def update_session(
@@ -5312,6 +5359,7 @@ def update_session(
 
 
 
+# Deletes a session (creator or group owner only) and queues Google Calendar deletion if linked to an event
 @app.delete("/api/groups/{group_id}/sessions/{session_id}")
 
 def delete_session(
@@ -5773,6 +5821,7 @@ def get_session_sync_status(
 @app.post("/api/signup")
 
 def signup(user_data: UserSignup, db: Session = Depends(get_db)):
+    """Registers a new user with PBKDF2-hashed password and issues a 30-day JWT access token."""
 
     name = user_data.name.strip()
 
@@ -5849,6 +5898,7 @@ def signup(user_data: UserSignup, db: Session = Depends(get_db)):
 @app.post("/api/login")
 
 def login(credentials: UserLogin, db: Session = Depends(get_db)):
+    """Authenticates a user by normalized email + PBKDF2 password verification and returns a signed JWT."""
 
     email = credentials.email.strip().lower()
 
@@ -5900,6 +5950,7 @@ def login(credentials: UserLogin, db: Session = Depends(get_db)):
 
 
 
+# Completes Google OAuth 2.0 callback: verifies signed state & PKCE verifier, exchanges code, encrypts tokens with Fernet, and redirects to frontend
 @app.get("/auth/google/callback")
 
 def google_callback(
