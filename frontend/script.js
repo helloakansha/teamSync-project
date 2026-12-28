@@ -48,6 +48,7 @@
 
 // FastAPI backend URL
 
+// FastAPI backend URL: auto-switches between local uvicorn (dev) and Render (Firebase/production)
 const API_BASE_URL =
     window.location.hostname === "localhost" ||
     window.location.hostname === "127.0.0.1"
@@ -384,6 +385,8 @@ async function updateSidebarTaskBadge() {
 
 
 
+// ── Group Details Page State ──
+// Tracks the active group ID and cached arrays so modal pre-fills and filter tabs avoid extra API round-trips
 let currentDetailsGroupId = null;
 
 let currentTasks = [];
@@ -1222,6 +1225,11 @@ function showLanding() {
 
  */
 
+/**
+ * Fetches full details for a study group, enforces 401/403/404 UI states,
+ * and populates members, tasks, stats, and upcoming sessions.
+ * @param {number|string} groupId
+ */
 async function openGroupDetails(groupId) {
 
   currentDetailsGroupId = groupId;
@@ -2011,6 +2019,10 @@ if (detailsErrorBackBtn) {
 
  */
 
+/**
+ * Queries GET /auth/google/status for the logged-in user and updates dashboard/calendar buttons
+ * across three states: connected, requires_reconnect (expired/revoked), and disconnected.
+ */
 async function checkGoogleCalendarStatus() {
 
   if (!connectCalendarBtn) return;
@@ -3366,6 +3378,10 @@ function renderEmptyGroupsState() {
 
 
 
+/**
+ * Loads only the authenticated user's study groups from GET /api/groups, renders dashboard cards,
+ * and aggregates `pending_task_count` into the overview Pending Tasks stat card.
+ */
 async function loadGroups() {
 
   const token = getAuthToken();
@@ -5729,6 +5745,7 @@ if (scheduleSessionModal) {
 
 // Submission guard to prevent duplicate concurrent submissions
 
+// Submission guard prevents duplicate study sessions and duplicate calendar syncs on rapid double-clicks
 let isSubmittingScheduleSession = false;
 
 
@@ -6740,6 +6757,12 @@ let currentGlobalTaskFilter = 'all';
  * @param {string} viewName - 'dashboard', 'groups', 'sessions', 'tasks', or 'settings'
  * @param {boolean} updateUrlHash - whether to update window.location.hash
  */
+/**
+ * Switches between the 5 dashboard subviews (overview, groups, sessions, tasks, settings),
+ * synchronizes sidebar active styling and URL hash, and triggers view-specific data loads.
+ * @param {string} [viewName='dashboard']
+ * @param {boolean} [updateUrlHash=true]
+ */
 function showDashboardView(viewName = 'dashboard', updateUrlHash = true) {
   const validViews = ['dashboard', 'groups', 'sessions', 'tasks', 'settings'];
   if (!validViews.includes(viewName)) {
@@ -7004,6 +7027,11 @@ async function loadMySessionsView(filter = currentGlobalSessionFilter) {
 
 /**
  * Loads tasks across all user groups for the dedicated Tasks view.
+ */
+/**
+ * Fetches all tasks across the user's groups from GET /api/tasks, computes status totals
+ * and completion rate, updates the sidebar badge directly, and renders filtered task cards.
+ * @param {string} [filter=currentGlobalTaskFilter]
  */
 async function loadMyTasksView(filter = currentGlobalTaskFilter) {
   currentGlobalTaskFilter = filter;
@@ -7463,6 +7491,12 @@ if (settingsEditNameForm) {
 
  */
 
+/**
+ * Application bootstrap executed on DOMContentLoaded:
+ * 1. Updates nav auth controls and public landing stats.
+ * 2. Restores authenticated dashboard view (respecting URL hash) or resets guest landing cards.
+ * 3. Handles Google Calendar OAuth callback query params (`?calendar_status=...`) and `#invite=CODE` deep links.
+ */
 function init() {
   updateAuthNavigation();
   loadPlatformStats();
@@ -7490,6 +7524,7 @@ function init() {
 
 
 
+  // Handle Google Calendar OAuth callback redirect parameters and strip them from browser history
   // Handle Google Calendar redirect parameters
 
   const urlParams = new URLSearchParams(window.location.search);

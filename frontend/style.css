@@ -1027,6 +1027,7 @@ ul { list-style: none; }
    The dashboard uses a fixed sidebar on the left and a
    scrollable main area on the right.
 ================================================================ */
+/* Fixed sidebar + scrollable main workspace layout (overrides `.page { display: none; }` when active) */
 #dashboard-page {
   /* When active (.page.active), override display to flex for sidebar layout */
   display: none;
@@ -1182,7 +1183,7 @@ ul { list-style: none; }
   transition: all var(--transition);
 }
 
-/* ── Main content area (offset by sidebar width) ── */
+/* Main content area: offset by fixed sidebar width and clamped to remaining viewport to prevent horizontal scroll */
 .dashboard-main {
   margin-left: var(--sidebar-width);
   flex: 1;
@@ -1562,7 +1563,7 @@ ul { list-style: none; }
   animation: fadeIn 0.2s ease;
 }
 
-/* When hidden attribute is present, hide it (overrides the flex display) */
+/* Must explicitly override `display: flex` on `.modal-overlay` so the HTML `hidden` attribute hides modals */
 .modal-overlay[hidden] { display: none; }
 
 /* The white box inside the modal */
@@ -1701,7 +1702,7 @@ ul { list-style: none; }
   min-height: 88px;
 }
 
-/* Create Group Modal - ensure typed group name, description, and inputs type in black */
+/* Create Group Modal: forces dark text on a light input surface so typed text stays readable in dark mode */
 #create-group-modal .form-input,
 #group-name-input,
 #group-desc-input,
@@ -1756,6 +1757,7 @@ ul { list-style: none; }
   0%, 100% { margin-top: 0px; }
   50%       { margin-top: -10px; }
 }
+/* Animates margin-top with !important because `floatUp` keyframes would overwrite `transform: translateY(-50%)` */
 .card-2 { animation: floatSide 6s ease-in-out infinite 1.5s !important; }
 
 /* Slow pulsing for the blob */
@@ -3282,6 +3284,7 @@ ul { list-style: none; }
   color: #FFFFFF;
 }
 
+/* Explicit high-contrast colors on dark sidebar (#021716) so active tabs and destructive logout remain legible */
 [data-theme="dark"] .sidebar-link.active {
   background: var(--color-primary);
   color: #FFFFFF !important;
@@ -3341,6 +3344,7 @@ ul { list-style: none; }
 /* ================================================================
    DARK THEME TOP NAVIGATION BAR
 ================================================================ */
+/* Translucent blurred header surfaces matching dark primary background (#001514) */
 [data-theme="dark"] .landing-nav {
   background: rgba(0, 21, 20, 0.88);
   backdrop-filter: blur(12px);

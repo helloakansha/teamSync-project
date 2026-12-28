@@ -374,6 +374,7 @@ class TimeoutGoogleAuthRequest(GoogleAuthRequest):
 
 
 
+# Decrypts stored OAuth tokens via Fernet, refreshes expired access tokens using a 5s socket timeout, and persists rotated tokens.
 def get_valid_google_credentials(user_id: int, db: Session) -> Optional[Credentials]:
 
     """
@@ -528,7 +529,9 @@ def get_valid_google_credentials(user_id: int, db: Session) -> Optional[Credenti
 
 app = FastAPI(title="TeamSync API")
 
-# Explicit allowed origins for production and local development
+# ── FastAPI App & CORS Configuration ──
+# Explicit allowed origins for production and local development.
+# allow_credentials is False because authentication uses explicit Authorization: Bearer headers (never cookies).
 allowed_origins = [
     "https://teamsync-mu-snowy.vercel.app",
     "http://127.0.0.1:5500",
@@ -577,6 +580,7 @@ Base.metadata.create_all(bind=engine)
 
 
 
+# Runs once on module startup to safely evolve legacy PostgreSQL schemas without dropping data.
 def run_sessions_table_migration():
 
     """
@@ -679,6 +683,7 @@ def run_sessions_table_migration():
 
 
 
+# Recovers orphaned sync jobs left mid-flight after a worker crash or Render restart (>5 min stale threshold).
 def reconcile_interrupted_sync_operations():
 
     """
@@ -1635,7 +1640,8 @@ def create_google_calendar_event(
 
 
 
-        # Do NOT auto-retry event creation to prevent duplicate events if response was lost
+        # Do NOT auto-retry event creation (num_retries=0): if Google accepted the insert but the response timed out,
+        # an automatic retry without verifying the deterministic ID first could create duplicate calendar events.
 
         created_event = service.events().insert(
 
@@ -1654,6 +1660,8 @@ def create_google_calendar_event(
         status_code = http_err.resp.status if hasattr(http_err, 'resp') else None
 
         if status_code == 409 and event_id:
+            # HTTP 409 means our deterministic ID already exists on Google Calendar (e.g., prior timeout after insert).
+            # Verify ownership via extendedProperties and check whether the event was externally cancelled (tombstone).
 
             # Deterministic ID already exists on Google Calendar!
 
@@ -2208,7 +2216,7 @@ def reconcile_stale_external_operation(session_id: int, user_id: int) -> bool:
 
 
 
-        # 1. Atomic claim: Only claim if NOT currently in 'syncing' (i.e. another active worker has not claimed it)
+        # 1. Atomic claim: Only claim if NOT currently in 'syncing' (prevents overwriting a live worker's active claim token).
 
         claim_count = rec_db.query(models.StudySession).filter(
 
@@ -2524,7 +2532,8 @@ def bg_sync_create_calendar_event(session_id: int, user_id: int):
 
 
 
-        # 1. Atomic claim: transition from 'pending' or 'failed' to 'syncing' with unique worker fencing token
+        # 1. Atomic claim: transition from 'pending' or 'failed' to 'syncing' with unique worker fencing token.
+        # Claiming BEFORE acquiring the advisory lock lets superseded workers exit fast without waiting on Google I/O.
 
         claim_count = bg_db.query(models.StudySession).filter(
 
@@ -2738,7 +2747,8 @@ def bg_sync_create_calendar_event(session_id: int, user_id: int):
 
 
 
-                # Conditional fenced update: only commit if our worker still holds the claim token
+                # Conditional fenced update: only commit if our worker still holds the claim token.
+                # If a newer edit/retry superseded us while calling Google, fenced_count == 0 triggers reconciliation.
 
                 fenced_count = bg_db.query(models.StudySession).filter(
 
@@ -4884,7 +4894,8 @@ def create_session(
 
 
 
-    # 4. Check Google Calendar connection
+    # 4. Check Google Calendar connection and bind calendar_owner_id to the creator.
+    # Subsequent edits/retries by group owners always target calendar_owner_id rather than their own calendar.
 
     has_creds = bool(get_valid_google_credentials(current_user.id, db))
 
@@ -5831,6 +5842,7 @@ def signup(user_data: UserSignup, db: Session = Depends(get_db)):
 
 
 
+    # Note: Auth & join-group endpoints intentionally return HTTP 200 with {"success": False} for inline form validation.
     if not name or not email or not password:
 
         return {"success": False, "message": "All fields are required."}
